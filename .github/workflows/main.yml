@@ -1,17 +1,33 @@
-name: Hello Self Hosted Runner
+
+name: Test My Mac Runner
 
 on:
   workflow_dispatch:
+  push:
 
 jobs:
   hello:
+    name: Execute on Mac Runner
+
     runs-on: DM-KVXJJY632N
 
     steps:
-      - name: Hello
+      - name: Display Runner Information
         run: |
-          echo "Hello from self-hosted runner!"
+          echo "Hello from my Mac runner!"
           echo "Runner: $RUNNER_NAME"
+          echo "OS: $RUNNER_OS"
+          echo "Architecture: $RUNNER_ARCH"
+          echo "Hostname:"
           hostname
+
+      - name: Check System
+        run: |
+          sw_vers
+          uname -a
           whoami
           pwd
+
+      - name: Execute Code
+        run: |
+          echo "Code executed successfully!"
