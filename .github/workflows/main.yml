@@ -6,9 +6,8 @@ on:
 
 jobs:
   hello:
-    runs-on:
-      group: Default
-      labels: self-hosted
+    runs-on: self-hosted
+
 
     steps:
       - name: Hello
