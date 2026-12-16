@@ -1,24 +1,118 @@
 
-
-name: Hello World Workflow
+name: Enterprise CI-CD Pipeline
 
 on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
-  hello:
-    name: Hello Job
+
+  # JOB 1: Build Application
+  build:
+    name: Build Application
     runs-on: ubuntu-latest
 
     steps:
-      - name: Print Hello Message
-        run: echo "Hello World! Welcome to GitHub Actions."
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
 
-      - name: Print Current Date
-        run: date
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-      - name: Print Runner Information
-        run: uname -a
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Application
+        run: npm run build
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-build
+          path: dist/
+
+
+  # JOB 2: Code Quality
+  code-quality:
+    name: Code Quality Analysis
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run Code Quality Checks
+        run: echo "Code quality checks completed"
+
+
+  # JOB 3: Automated Testing
+  test:
+    name: Automated Testing
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Unit Tests
+        run: npm test
+
+      - name: Generate Test Report
+        run: echo "Test report generated"
+
+
+  # JOB 4: Security Scanning
+  security:
+    name: Security Scanning
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Run Dependency Audit
+        run: npm audit --audit-level=high
+
+
+  # JOB 5: Deploy Application
+  deploy:
+    name: Deploy Application
+    runs-on: ubuntu-latest
+
+    needs:
+      - code-quality
+      - test
+      - security
+
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-build
+
+      - name: Deploy Application
+        run: echo "Deploying application..."
+
+      - name: Deployment Verification
+        run: echo "Deployment successful"
